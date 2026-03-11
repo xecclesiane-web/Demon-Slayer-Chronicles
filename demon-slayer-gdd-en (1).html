@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demon Slayer Chronicles — GDD v2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap');
+:root{--blood:#8B0000;--crimson:#C0392B;--gold:#D4A017;--gold-light:#F0C040;--dark:#0A0608;--panel:#1A0F14;--panel2:#200D14;--sa:#4A90D9;--da:#9B59B6;--text:#E8D5B7;--dim:#9A8070;--bnt:#E8A020}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--dark);color:var(--text);font-family:'Crimson Pro',Georgia,serif;font-size:17px;line-height:1.7;overflow-x:hidden}
+#ptc{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.spark{position:absolute;border-radius:50%;animation:rise linear infinite;opacity:0}
+@keyframes rise{0%{transform:translateY(0) scale(1);opacity:0}10%{opacity:.6}90%{opacity:.2}100%{transform:translateY(-100vh) scale(.2) translateX(30px);opacity:0}}
+header{position:relative;z-index:10;text-align:center;padding:60px 20px 40px;background:linear-gradient(180deg,#000 0%,transparent 100%);border-bottom:1px solid rgba(212,160,23,.3)}
+.tlt{font-family:'Cinzel',serif;font-size:11px;letter-spacing:6px;text-transform:uppercase;color:var(--gold);opacity:.7;margin-bottom:16px}
+h1{font-family:'Cinzel Decorative',serif;font-size:clamp(28px,5vw,64px);font-weight:900;background:linear-gradient(135deg,#D4A017 0%,#F0C040 40%,#8B0000 70%,#C0392B 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1;margin-bottom:8px}
+.sub{font-family:'Cinzel',serif;font-size:clamp(12px,2vw,18px);color:var(--dim);letter-spacing:3px}
+.vbadge{display:inline-block;margin-top:20px;background:rgba(212,160,23,.1);border:1px solid rgba(212,160,23,.4);border-radius:30px;padding:5px 18px;font-size:12px;letter-spacing:2px;color:var(--gold);font-family:'Cinzel',serif}
+nav{position:sticky;top:0;z-index:100;background:rgba(10,6,8,.97);border-bottom:1px solid rgba(212,160,23,.2);backdrop-filter:blur(10px);display:flex;flex-wrap:wrap;justify-content:center;padding:0 6px}
+nav button{background:none;border:none;cursor:pointer;font-family:'Cinzel',serif;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:13px 11px;border-bottom:2px solid transparent;transition:all .3s;white-space:nowrap}
+nav button:hover,nav button.active{color:var(--gold);border-bottom-color:var(--gold)}
+main{position:relative;z-index:5;max-width:1200px;margin:0 auto;padding:0 20px 80px}
+.sec{display:none;padding:50px 0}.sec.active{display:block;animation:fi .4s ease}
+@keyframes fi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.stit{font-family:'Cinzel Decorative',serif;font-size:clamp(18px,3vw,30px);color:var(--gold);border-left:4px solid var(--crimson);padding-left:20px;margin-bottom:40px;position:relative}
+.stit::after{content:'';position:absolute;left:0;bottom:-10px;width:100%;height:1px;background:linear-gradient(90deg,var(--crimson),transparent)}
+.g{display:grid;gap:20px}.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.card{background:var(--panel);border:1px solid rgba(212,160,23,.15);border-radius:8px;padding:24px;position:relative;overflow:hidden;transition:border-color .3s,transform .2s}
+.card:hover{border-color:rgba(212,160,23,.4);transform:translateY(-2px)}
+.card::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,var(--crimson),transparent)}
+.sc::before{background:linear-gradient(90deg,var(--sa),transparent)!important}
+.dc::before{background:linear-gradient(90deg,var(--da),transparent)!important}
+.gc::before{background:linear-gradient(90deg,var(--gold),transparent)!important}
+.oc::before{background:linear-gradient(90deg,var(--bnt),transparent)!important}
+.ct{font-family:'Cinzel',serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.ct.bl{color:var(--sa)}.ct.pu{color:var(--da)}.ct.or{color:var(--bnt)}
+.tag{display:inline-block;padding:3px 10px;border-radius:3px;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:2px;font-family:'Cinzel',serif}
+.tr{background:rgba(139,0,0,.3);border:1px solid var(--crimson);color:#ff8080}
+.tg{background:rgba(212,160,23,.15);border:1px solid var(--gold);color:var(--gold-light)}
+.tb{background:rgba(74,144,217,.15);border:1px solid var(--sa);color:#7ab8f5}
+.tp{background:rgba(155,89,182,.15);border:1px solid var(--da);color:#c49be0}
+.tn{background:rgba(39,174,96,.15);border:1px solid #27AE60;color:#5dca8a}
+.to{background:rgba(232,160,32,.15);border:1px solid var(--bnt);color:#f0c060}
+.div{border:none;height:1px;background:linear-gradient(90deg,transparent,rgba(212,160,23,.3),transparent);margin:30px 0}
+.hbox{background:rgba(212,160,23,.06);border-left:3px solid var(--gold);border-radius:0 6px 6px 0;padding:16px 20px;margin:20px 0}
+ul.pl{list-style:none}ul.pl li{padding:4px 0 4px 16px;position:relative}ul.pl li::before{content:'—';position:absolute;left:0;color:var(--dim)}
+/* BREATH CARDS */
+.bfilt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.bfb{background:var(--panel2);border:1px solid rgba(212,160,23,.2);border-radius:20px;padding:5px 14px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:1px;cursor:pointer;transition:all .2s;color:var(--dim)}
+.bfb:hover,.bfb.act{color:var(--gold);border-color:var(--gold);background:rgba(212,160,23,.08)}
+.bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.bcard{background:var(--panel2);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:18px;cursor:pointer;transition:all .25s}
+.bcard:hover{transform:translateY(-3px)}
+.bcard.sel{border-width:2px}
+.bctop{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.bcicon{font-size:28px}
+.bcname{font-family:'Cinzel',serif;font-size:13px;letter-spacing:1px}
+.bctype{font-size:11px;opacity:.6;margin-top:2px}
+.bctags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
+.bctechs{font-size:13px;color:var(--dim);border-top:1px solid rgba(255,255,255,.05);padding-top:10px;display:none}
+.bcard.sel .bctechs{display:block}
+.bctechs li{padding:3px 0 3px 14px;position:relative;list-style:none}
+.bctechs li::before{content:'›';position:absolute;left:0}
+.srow{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px}
+.sbar{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}
+.sfill{height:100%;border-radius:3px}
+/* BOUNTY */
+.bwrap{background:linear-gradient(135deg,#1a0a00,#2a1200);border:2px solid rgba(180,80,0,.5);border-radius:10px;padding:28px;position:relative;overflow:hidden}
+.bwrap::before{content:'';position:absolute;inset:6px;border:1px dashed rgba(180,80,0,.25);border-radius:6px;pointer-events:none}
+.btit{font-family:'Cinzel Decorative',serif;font-size:22px;color:var(--bnt);text-align:center;margin-bottom:4px;text-shadow:0 0 20px rgba(232,160,32,.3)}
+.bsub{text-align:center;font-size:12px;color:var(--dim);letter-spacing:3px;margin-bottom:22px;font-family:'Cinzel',serif}
+.brow{display:flex;align-items:center;gap:14px;background:rgba(0,0,0,.3);border:1px solid rgba(180,80,0,.2);border-radius:6px;padding:12px 16px;margin-bottom:10px;cursor:pointer;transition:all .2s}
+.brow:hover{border-color:rgba(232,160,32,.5);background:rgba(232,160,32,.05)}
+.brow.op{border-color:var(--bnt);background:rgba(232,160,32,.08)}
+.bav{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.binfo{flex:1}.bname{font-family:'Cinzel',serif;font-size:13px}.bdesc{font-size:12px;color:var(--dim);margin-top:2px}
+.brew{font-family:'Cinzel Decorative',serif;color:var(--bnt);font-size:17px;white-space:nowrap}
+.bdet{background:rgba(0,0,0,.5);border:1px solid rgba(232,160,32,.3);border-radius:8px;padding:18px;margin-top:14px;display:none;animation:fi .3s}
+.bdet.sh{display:block}
+.mlist{list-style:none;margin-top:10px}
+.mlist li{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.04);display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.mlist li:last-child{border-bottom:none}
+.mrw{color:var(--bnt);font-family:'Cinzel',serif;font-size:13px}
+.md{font-size:11px;padding:2px 8px;border-radius:3px;font-family:'Cinzel',serif}
+.de{background:rgba(39,174,96,.15);border:1px solid #27AE60;color:#5dca8a}
+.dm{background:rgba(212,160,23,.15);border:1px solid var(--gold);color:var(--gold-light)}
+.dh{background:rgba(139,0,0,.2);border:1px solid var(--crimson);color:#ff8080}
+.dl{background:rgba(155,89,182,.15);border:1px solid var(--da);color:#c49be0}
+/* RANKED */
+.rsplit{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:620px){.rsplit{grid-template-columns:1fr}}
+.rtier{border-radius:8px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:14px;transition:all .2s;cursor:default}
+.ticon{font-size:26px;width:40px;text-align:center;flex-shrink:0}
+.tinfo{flex:1}.tname{font-family:'Cinzel',serif;font-size:14px}.tpts{font-size:12px;color:var(--dim);margin-top:2px}
+.lbwrap{background:var(--panel2);border:1px solid rgba(212,160,23,.15);border-radius:8px;overflow:hidden;margin-top:20px}
+.lbh{display:grid;grid-template-columns:40px 1fr 90px 80px;gap:10px;padding:10px 16px;background:rgba(212,160,23,.05);border-bottom:1px solid rgba(212,160,23,.15)}
+.lbh span{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--dim)}
+.lbr{display:grid;grid-template-columns:40px 1fr 90px 80px;gap:10px;padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.03);align-items:center;font-size:14px}
+.lbr:last-child{border-bottom:none}
+.lbrk{font-family:'Cinzel Decorative',serif;font-size:16px;text-align:center}
+.lbsc{font-family:'Cinzel',serif;color:var(--gold);font-size:13px;text-align:right}
+.tc{background:linear-gradient(135deg,rgba(26,58,107,.3),var(--panel));border:1px solid rgba(74,144,217,.25);border-radius:10px;padding:24px;margin-bottom:16px}
+.tc.dem{background:linear-gradient(135deg,rgba(59,13,74,.3),var(--panel));border-color:rgba(155,89,182,.25)}
+.tch{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.tcn{font-family:'Cinzel Decorative',serif;font-size:18px}.tcn.bl{color:var(--sa)}.tcn.pu{color:var(--da)}
+.tbkt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.bcol{display:flex;flex-direction:column;gap:8px}
+.blbl{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--dim);text-align:center;padding:4px}
+.bm{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.08);border-radius:4px;padding:8px;text-align:center;font-size:12px}
+.bm.win{border-color:var(--gold);color:var(--gold)}.bm.tbd{color:var(--dim);font-style:italic}
+/* WORLD / CAVES */
+.wg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.rc{border-radius:8px;padding:20px;text-align:center;transition:transform .2s;cursor:default}
+.rc:hover{transform:scale(1.03)}
+.rd{background:linear-gradient(135deg,rgba(180,100,20,.3),rgba(10,6,8,.9));border:1px solid rgba(200,120,30,.3)}
+.ri{background:linear-gradient(135deg,rgba(100,180,220,.2),rgba(10,6,8,.9));border:1px solid rgba(120,200,240,.3)}
+.rj{background:linear-gradient(135deg,rgba(30,120,50,.3),rgba(10,6,8,.9));border:1px solid rgba(50,160,70,.3)}
+.rp{background:linear-gradient(135deg,rgba(140,160,50,.2),rgba(10,6,8,.9));border:1px solid rgba(160,180,60,.3)}
+.ri2{font-size:36px;margin-bottom:10px}
+.rn{font-family:'Cinzel',serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:20px}
+.cc{background:linear-gradient(135deg,rgba(20,10,5,.9),var(--panel));border:1px solid rgba(100,60,20,.3);border-radius:8px;padding:18px;text-align:center;cursor:default;transition:all .2s}
+.cc:hover{border-color:rgba(232,160,32,.4);transform:translateY(-2px)}
+.cc.rare{border-color:rgba(155,89,182,.3)}.cc.dang{border-color:rgba(139,0,0,.4)}
+.cicon{font-size:30px;margin-bottom:8px}
+.cn{font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.cm{font-size:12px;color:var(--dim);line-height:1.5}
+.cbdg{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;margin-top:6px;font-family:'Cinzel',serif}
+.cbn{background:rgba(100,160,100,.15);border:1px solid #5dca8a;color:#5dca8a}
+.cbr{background:rgba(155,89,182,.15);border:1px solid var(--da);color:#c49be0}
+.cbd{background:rgba(139,0,0,.2);border:1px solid var(--crimson);color:#ff8080}
+.cbs{background:rgba(212,160,23,.15);border:1px solid var(--gold);color:var(--gold-light)}
+/* FACTIONS */
+.fsplit{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:600px){.fsplit{grid-template-columns:1fr}}
+.fp{border-radius:10px;padding:28px}
+.fsl{background:linear-gradient(135deg,rgba(26,58,107,.5),rgba(10,6,8,.9));border:1px solid rgba(74,144,217,.3)}
+.fde{background:linear-gradient(135deg,rgba(59,13,74,.5),rgba(10,6,8,.9));border:1px solid rgba(155,89,182,.3)}
+.fn{font-family:'Cinzel Decorative',serif;font-size:20px;margin-bottom:16px}
+.fn.bl{color:var(--sa)}.fn.pu{color:var(--da)}
+.rl{list-style:none}.rl li{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:10px;font-size:15px}.rl li:last-child{border-bottom:none}
+.rb{font-family:'Cinzel',serif;font-size:10px;padding:2px 8px;border-radius:3px;white-space:nowrap}
+.rp2{background:rgba(212,160,23,.2);color:var(--gold-light);border:1px solid var(--gold)}
+.rbot{background:rgba(100,100,100,.2);color:#aaa;border:1px solid #555}
+.lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.lc{background:linear-gradient(135deg,rgba(59,13,74,.4),var(--panel));border:1px solid rgba(155,89,182,.25);border-radius:8px;padding:18px;transition:all .2s}
+.lc:hover{border-color:rgba(155,89,182,.6)}
+.lr{font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--da)}
+.ln{font-size:16px;margin:6px 0 4px}.lm{font-size:12px;color:var(--dim)}
+/* SKILL TREE */
+.sknode{background:var(--panel2);border:1px solid rgba(212,160,23,.2);border-radius:6px;padding:10px 14px;margin-bottom:8px;cursor:pointer;transition:all .2s;position:relative}
+.sknode:hover{border-color:var(--gold);background:rgba(212,160,23,.08)}
+.sknode.ul{border-color:var(--gold)}
+.sknode.ul::after{content:'✓';position:absolute;right:10px;top:10px;color:var(--gold);font-size:12px}
+.sknm{font-family:'Cinzel',serif;font-size:12px;color:var(--text)}
+.skreq{font-size:11px;color:var(--dim);margin-top:3px}
+.skco{text-align:center;color:var(--dim);font-size:18px;line-height:1;margin:2px 0}
+.tree{display:flex;gap:30px;align-items:flex-start;min-width:700px}
+.tbr{flex:1}.tbt{font-family:'Cinzel',serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;text-align:center;padding:8px;border-radius:4px;margin-bottom:16px}
+/* XP / GP */
+.xpw{background:rgba(255,255,255,.05);border-radius:4px;height:8px;overflow:hidden;margin:6px 0}
+.xpb{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--crimson),var(--gold))}
+.ph{display:flex;justify-content:space-between;margin-bottom:6px}
+.pn{font-family:'Cinzel',serif;font-size:13px;letter-spacing:1px}
+.gpc{background:linear-gradient(135deg,var(--panel2),#2A1000);border:1px solid rgba(212,160,23,.4);border-radius:10px;padding:28px;margin-bottom:20px;position:relative;overflow:hidden}
+.gpp{font-family:'Cinzel Decorative',serif;font-size:28px;color:var(--gold-light);margin-bottom:4px}
+.gpt{font-family:'Cinzel',serif;font-size:16px;letter-spacing:2px;margin-bottom:14px}
+.fl{list-style:none}.fl li{padding:6px 0 6px 20px;position:relative;font-size:15px}.fl li::before{content:'◆';position:absolute;left:0;color:var(--gold);font-size:8px;top:10px}
+/* COMBAT */
+.cflow{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:center;margin:30px 0}
+.fn2{background:var(--panel2);border:1px solid rgba(212,160,23,.25);border-radius:8px;padding:14px 20px;text-align:center;min-width:110px}
+.fni{font-size:24px;margin-bottom:6px}.fnl{font-family:'Cinzel',serif;font-size:10px;letter-spacing:2px;color:var(--gold)}
+.farr{color:var(--crimson);font-size:24px}
+footer{text-align:center;padding:40px 20px;border-top:1px solid rgba(212,160,23,.15);color:var(--dim);font-size:13px;position:relative;z-index:5}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--dark)}::-webkit-scrollbar-thumb{background:var(--crimson);border-radius:3px}
+</style>
+</head>
+<body>
+<div id="ptc"></div>
+<header>
+  <div class="tlt">Game Design Document — Roblox</div>
+  <h1>Demon Slayer<br>Chronicles</h1>
+  <div class="sub">鬼滅の刃 — Architecture & Systèmes de Jeu</div>
+  <div class="vbadge">v2.0 — Full Update</div>
+</header>
+
+<nav id="mnav">
+  <button class="active" onclick="show('overview')">Overview</button>
+  <button onclick="show('breathing styles')">🌬️ Breathing Styles</button>
+  <button onclick="show('combat')">⚔️ Combat</button>
+  <button onclick="show('progression')">📈 Progression</button>
+  <button onclick="show('bounty')">📜 Bounty & Missions</button>
+  <button onclick="show('ranked')">🏆 Ranked & Tournois</button>
+  <button onclick="show('world')">🗺️ Monde & Grottes</button>
+  <button onclick="show('factions')">🏯 Factions</button>
+  <button onclick="show('social')">👥 Social & RP</button>
+  <button onclick="show('monetisation')">💎 Monetisation</button>
+  <button onclick="show('tech')">🛠️ Tech</button>
+</nav>
+
+<main>
+
+<!-- OVERVIEW -->
+<section class="sec active" id="overview">
+  <div class="stit">Overview</div>
+  <div class="hbox"><strong style="color:var(--gold);font-family:'Cinzel',serif">Core Concept:</strong> Roblox Demon Slayer RPG — Technical PvP, AI PvE, 14 canonical breathing styles, bounty system, intra-faction ranked, tournaments, explorable caves, persistent domains.</div>
+  <div class="g g3">
+    <div class="card"><div style="font-size:32px;margin-bottom:12px">🌬️</div><div class="ct">14 Canonical Breathing Styles</div><p>All breathing styles from the anime + demon blood arts. Each style has its own unlockable techniques.</p><div style="margin-top:12px"><span class="tag tg">Slayers</span><span class="tag tp">Demons</span></div></div>
+    <div class="card"><div style="font-size:32px;margin-bottom:12px">📜</div><div class="ct">Bounty & Missions</div><p>Boards in all 12 towns. Bounties on AI demons and demon players. Amount proportional to rank.</p><div style="margin-top:12px"><span class="tag to">Bounty</span><span class="tag tr">PvP</span></div></div>
+    <div class="card"><div style="font-size:32px;margin-bottom:12px">🏆</div><div class="ct">Ranked & Tournois</div><p>Intra-faction ranking only. Slayer vs Slayer, Demon vs Demon. Official monthly brackets.</p><div style="margin-top:12px"><span class="tag tn">Fair</span><span class="tag tg">Competitive</span></div></div>
+    <div class="card"><div style="font-size:32px;margin-bottom:12px">🕳️</div><div class="ct">Grottes & Exploration</div><p>Dozens of caves: nests, hidden bosses, secret sanctuaries, ephemeral caves, Moon hideouts.</p><div style="margin-top:12px"><span class="tag tr">Danger</span><span class="tag tp">Secret</span></div></div>
+    <div class="card"><div style="font-size:32px;margin-bottom:12px">⚔️</div><div class="ct">Technical Combat</div><p>Dash/stamina (Unknown Galaxy), block at any time (Saber Unbound), no combo-lock.</p><div style="margin-top:12px"><span class="tag tb">PvP</span><span class="tag tg">PvE</span></div></div>
+    <div class="card"><div style="font-size:32px;margin-bottom:12px">🏯</div><div class="ct">Factions & RP</div><p>Slayers vs Demons. Official Roblox groups, linked Discords, persistent cross-server domains.</p><div style="margin-top:12px"><span class="tag tb">Slayers</span><span class="tag tp">Demons</span></div></div>
+  </div>
+</section>
+
+<!-- SOUFFLES -->
+<section class="sec" id="breathing styles">
+  <div class="stit">Breathing Styles — Full Catalogue</div>
+  <div class="hbox"><strong style="color:var(--gold)">14 canonical breathing styles</strong> from the anime included + demon blood arts. Click a style to see all its techniques. Filter by category.</div>
+  <div class="bfilt">
+    <button class="bfb act" onclick="filterB('all',this)">All (14)</button>
+    <button class="bfb" onclick="filterB('slayer',this)">Base Slayers</button>
+    <button class="bfb" onclick="filterB('demon',this)">Demons</button>
+    <button class="bfb" onclick="filterB('derive',this)">Derived</button>
+    <button class="bfb" onclick="filterB('rare',this)">Rare / Secret</button>
+  </div>
+  <div class="bcards" id="bcards"></div>
+</section>
+
+<!-- COMBAT -->
+<section class="sec" id="combat">
+  <div class="stit">Combat Systems</div>
+  <div class="hbox"><strong style="color:var(--gold)">Philosophy:</strong> Every player always has a tactical option. Combos are powerful but never absolute — a correct block opens a window at any moment.</div>
+  <div class="cflow">
+    <div class="fn2"><div class="fni">🏃</div><div class="fnl">Approche</div></div>
+    <div class="farr">→</div>
+    <div class="fn2"><div class="fni">💨</div><div class="fnl">Dash / Feint</div></div>
+    <div class="farr">→</div>
+    <div class="fn2"><div class="fni">⚔️</div><div class="fnl">Combo</div></div>
+    <div class="farr">→</div>
+    <div class="fn2"><div class="fni">🛡️</div><div class="fnl">Parade /<br>Contre</div></div>
+    <div class="farr">→</div>
+    <div class="fn2"><div class="fni">✨</div><div class="fnl">Breath<br>Technique</div></div>
+  </div>
+  <div class="g g2">
+    <div class="card"><div class="ct">💨 Stamina & Dash</div><ul class="pl"><li>Visible stamina bar, regenerates out of combat</li><li>Each dash consumes stamina</li><li>Empty dash = temporary stagger</li><li>Excessive sprinting = vulnerability to techniques</li><li>Some breathing styles reduce stamina consumption</li></ul></div>
+    <div class="card"><div class="ct">🛡️ Block System</div><ul class="pl"><li>Block possible at <strong style="color:var(--gold)">any moment</strong>, even mid-combo</li><li>Perfect block (timing) = counter + stagger</li><li>Late block = partial damage absorption</li><li>Broken guard = 1.5s vulnerability</li><li>No absolute combo-lock — escape always possible</li></ul></div>
+    <div class="card"><div class="ct">💥 Destabilisation</div><ul class="pl"><li>Posture gauge: taking hits fills it up</li><li>Full gauge = posture break 1.5s</li><li>Some techniques break posture faster</li><li>Demons ont posture plus élevée que Slayers</li><li>Blocking reduces accumulation</li></ul></div>
+    <div class="card"><div class="ct">🌬️ Breathing Techniques</div><ul class="pl"><li>6 to 10 techniques per style</li><li>Unlockable via the skill tree</li><li>Consume stamina + Focus gauge</li><li>Advanced techniques require a correct sequence</li><li>Distinct and readable VFX per style</li></ul></div>
+  </div>
+</section>
+
+<!-- PROGRESSION -->
+<section class="sec" id="progression">
+  <div class="stit">Progression & Compétences</div>
+  <div class="hbox"><strong style="color:var(--gold)">XP Philosophy:</strong> The more you use a technique, the slower XP gains become. Fighting demons grants XP proportional to their level. Players > AI.</div>
+  <div class="g g2" style="margin:24px 0">
+    <div class="card gc">
+      <div class="ct">📊 XP Sources</div>
+      <div style="margin-top:12px">
+        <div class="ph"><span class="pn">Repeated technique</span><span style="color:var(--dim)">Very slow</span></div><div class="xpw"><div class="xpb" style="width:25%"></div></div>
+        <div class="ph" style="margin-top:10px"><span class="pn">Weak AI Demon</span><span style="color:#5dca8a">x1</span></div><div class="xpw"><div class="xpb" style="width:40%"></div></div>
+        <div class="ph" style="margin-top:10px"><span class="pn">Medium/Strong AI Demon</span><span style="color:#ffd700">x2.5</span></div><div class="xpw"><div class="xpb" style="width:65%"></div></div>
+        <div class="ph" style="margin-top:10px"><span class="pn">Player Demon PvP</span><span style="color:#ff8080">x4</span></div><div class="xpw"><div class="xpb" style="width:85%"></div></div>
+        <div class="ph" style="margin-top:10px"><span class="pn">Player Upper Moon</span><span style="color:var(--gold)">x10+</span></div><div class="xpw"><div class="xpb" style="width:100%"></div></div>
+      </div>
+    </div>
+    <div class="card"><div class="ct">🎯 Unlocking</div><ul class="pl" style="margin-top:10px"><li>Level threshold required per skill</li><li>Prerequisites in the tree for some skills</li><li>Advanced techniques = specific training</li><li>Final selection required before advanced styles</li><li>Upper Moons via Blood Duel</li><li>Ranked tier influences some passive bonuses</li></ul></div>
+  </div>
+  <div class="ct" style="margin:30px 0 16px">🌳 Skill Tree — Click to simulate</div>
+  <div style="overflow-x:auto;padding:10px 0">
+    <div class="tree">
+      <div class="tbr">
+        <div class="tbt" style="background:rgba(212,160,23,.08);color:#f0c040">🏋️ PHYSICAL CONDITION</div>
+        <div class="sknode ul" onclick="this.classList.toggle('ul')"><div class="sknm">Base Endurance</div><div class="skreq">Lv 1</div></div>
+        <div class="skco">↓</div>
+        <div class="sknode ul" onclick="this.classList.toggle('ul')"><div class="sknm">Stamina +20%</div><div class="skreq">Lv 5</div></div>
+        <div class="skco">↓</div>
+        <div class="sknode" onclick="this.classList.toggle('ul')"><div class="sknm">Fast Stamina Regen</div><div class="skreq">Lv 12</div></div>
+        <div class="skco">↓</div>
+        <div class="sknode" onclick="this.classList.toggle('ul')"><div class="sknm">Reinforced Posture</div><div class="skreq">Lv 20 + 50 training sessions</div></div>
+        <div class="skco">↓</div>
+        <div class="sknode" onclick="this.classList.toggle('ul')"><div class="sknm">Pillar Body</div><div class="skreq">Lv 50 — Final Selection</div></div>
+      </div>
+      <div class="tbr">
+        <div class="tbt" style="background:rgba(74,144,217,.08);color:#7ab8f5">🌬️ BREATHING MASTERY</div>
+        <div class="sknode ul" onclick="this.classList.toggle('ul')"><div class="sknm">Breathing Initiation</div><div class="skreq">Lv 1</div></div>
+        <div class="skco">↓</div>
+        <div class="sknode" onclick="this.classList.toggle('ul')"><div class="sknm">Technique 1 & 2</div><div class="skreq">Lv 8</div></div>
+        <div class="skco">↓</div>
+        <div class="sknode" onclick="this.classList.toggle('ul')"><div class="sknm">Technique 3 to 5</div><div class="skreq">Lv 18 + 100 utilisations</div></div>
+        <div class="skco">↓</div>
+        <div class="sknode" onclick="this.classList.toggle('ul')"><div class="sknm">Total Concentration</div><div class="skreq">Lv 30 + Body mastered</div></div>
+        <div class="skco">↓</div>
+        <div class="sknode" onclick="this.classList.toggle('ul')"><div class="sknm">Final Technique</div><div class="skreq">Lv 60 — Pillar Rank</div></div>
+      </div>
+      <div class="tbr">
+        <div class="tbt" style="background:rgba(139,0,0,.15);color:#ff8080">⚔️ KATANA MASTERY</div>
+        <div class="sknode ul" onclick="this.classList.toggle('ul')"><div class="sknm">Basic Handling</div><div class="skreq">Lv 1</div></div>
+        <div class="skco">↓</div>
+        <div class="sknode" onclick="this.classList.toggle('ul')"><div class="sknm">Enhanced Block</div><div class="skreq">Lv 6 + 30 successful blocks</div></div>
+        <div class="skco">↓</div>
+        <div class="sknode" onclick="this.classList.toggle('ul')"><div class="sknm">Precise Counter-Attack</div><div class="skreq">Lv 15</div></div>
+        <div class="skco">↓</div>
+        <div class="sknode" onclick="this.classList.toggle('ul')"><div class="sknm">Active Guard Break</div><div class="skreq">Lv 25</div></div>
+        <div class="skco">↓</div>
+        <div class="sknode" onclick="this.classList.toggle('ul')"><div class="sknm">Fully Sharpened Blade</div><div class="skreq">Lv 45 + 1000 victories</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOUNTY & MISSIONS -->
+<section class="sec" id="bounty">
+  <div class="stit">Bounty & Missions</div>
+  <div class="hbox"><strong style="color:var(--gold)">Principle:</strong> Boards in all 12 towns offer counteracts on AI demons AND demon players. Player bounties are proportional to their rank and Slayer kill count.</div>
+  <div class="g g2" style="margin-bottom:30px">
+    <div class="card oc">
+      <div class="ct or">📜 Mission Board</div>
+      <ul class="pl"><li>1 board per town = 12 boards across the map</li><li>Missions refresh every hour</li><li>3 catégories : Demons IA · Players Demons · Grottes</li><li>Difficulty scales with region (desert = harder)</li><li>Group missions possible (2–4 players)</li><li>Reward: Yen, XP, rare materials</li></ul>
+    </div>
+    <div class="card oc">
+      <div class="ct or">💀 Player Bounties</div>
+      <ul class="pl"><li>Every Slayer→Demon PvP kill generates/raises the bounty</li><li>Bounty grows with rank and kill count</li><li>Upper Moons = highest bounties in the game</li><li>Demons peuvent aussi avoir des primes sur Slayers</li><li>Wanted board visible in every town</li><li>Collecting a bounty = server-validated kill proof</li></ul>
+    </div>
+  </div>
+  <div class="bwrap">
+    <div class="btit">⚔ CONTRACT BOARD ⚔</div>
+    <div class="bsub">Central Capital Board — Plains Region</div>
+    <div id="blist"></div>
+  </div>
+  <hr class="div">
+  <div class="ct" style="margin-bottom:16px">💰 Calcul des Player Bounties Demons</div>
+  <div class="g g3">
+    <div class="card dc"><div class="ct pu">Standard Demon</div><div style="font-family:'Cinzel Decorative',serif;font-size:22px;color:var(--bnt);margin:8px 0">500–2 000 ¥</div><p style="font-size:14px">Base + kills × 50. Increases with each Slayer killed.</p></div>
+    <div class="card dc"><div class="ct pu">Lower Moon</div><div style="font-family:'Cinzel Decorative',serif;font-size:22px;color:var(--bnt);margin:8px 0">5 000–15 000 ¥</div><p style="font-size:14px">Fixed rank bounty + seniority bonus. Risky to hunt solo.</p></div>
+    <div class="card dc"><div class="ct pu">Upper Moon</div><div style="font-family:'Cinzel Decorative',serif;font-size:22px;color:var(--bnt);margin:8px 0">50 000+ ¥</div><p style="font-size:14px">Max bounty in the game. Requires group or Hashira. Legendary rewards.</p></div>
+  </div>
+  <hr class="div">
+  <div class="ct" style="margin-bottom:16px">🕳️ Cave Mission Types</div>
+  <div class="g g2">
+    <div class="card" style="background:linear-gradient(135deg,#1a0a00,var(--panel))">
+      <div class="ct or">Contracts: Purge</div>
+      <ul class="mlist">
+        <li><span>Eliminate 10 demons in the Frost Cave</span><span class="mrw">1 200 ¥ <span class="md de">Easy</span></span></li>
+        <li><span>Escort an NPC through the Cursed Cave</span><span class="mrw">3 500 ¥ <span class="md dm">Medium</span></span></li>
+        <li><span>Eliminate the nest leader (mini-boss)</span><span class="mrw">8 000 ¥ <span class="md dh">Hard</span></span></li>
+        <li><span>Destroy an entire Demon Nest</span><span class="mrw">20 000 ¥ <span class="md dl">Legendary</span></span></li>
+      </ul>
+    </div>
+    <div class="card" style="background:linear-gradient(135deg,#1a0a00,var(--panel))">
+      <div class="ct or">Contracts: Player Bounties</div>
+      <ul class="mlist">
+        <li><span>Eliminate a Demon player (any)</span><span class="mrw">2 000+ ¥ <span class="md dm">Medium</span></span></li>
+        <li><span>Éliminer une Lower Moon</span><span class="mrw">10 000 ¥ <span class="md dh">Hard</span></span></li>
+        <li><span>Éliminer une Upper Moon</span><span class="mrw">50 000 ¥ <span class="md dl">Legendary</span></span></li>
+        <li><span>Survive 5 min in an Upper Moon zone</span><span class="mrw">5 000 ¥ <span class="md dh">Hard</span></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- RANKED & TOURNOIS -->
+<section class="sec" id="ranked">
+  <div class="stit">Ranked & Tournois</div>
+  <div class="hbox"><strong style="color:var(--gold)">Core Rule:</strong> Ranked fights and tournaments are <strong style="color:var(--gold)">intra-faction only</strong>. Slayer vs Slayer · Demon vs Demon. Cross-faction only happens in open-world PvP.</div>
+
+  <div class="rsplit">
+    <div>
+      <div class="ct bl" style="margin-bottom:14px">⚔️ Slayer Rankings</div>
+      <div class="rtier" style="background:rgba(212,160,23,.08);border:1px solid rgba(212,160,23,.3)"><div class="ticon">👑</div><div class="tinfo"><div class="tname" style="color:var(--gold)">Pillar — Hashira</div><div class="tpts">3 500+ pts</div></div><span class="tag tg" style="font-size:10px">Visible Rank</span></div>
+      <div class="rtier" style="background:rgba(192,57,43,.08);border:1px solid rgba(192,57,43,.3)"><div class="ticon">💎</div><div class="tinfo"><div class="tname" style="color:#ff8080">Diamant</div><div class="tpts">2 800–3 499 pts</div></div><span class="tag tr" style="font-size:10px">Blade effect</span></div>
+      <div class="rtier" style="background:rgba(74,144,217,.08);border:1px solid rgba(74,144,217,.2)"><div class="ticon">🔵</div><div class="tinfo"><div class="tname" style="color:var(--sa)">Platine</div><div class="tpts">2 000–2 799 pts</div></div><span class="tag tb" style="font-size:10px">Exclusive title</span></div>
+      <div class="rtier" style="background:rgba(100,100,100,.08);border:1px solid rgba(100,100,100,.2)"><div class="ticon">⚪</div><div class="tinfo"><div class="tname">Or / Argent / Bronze</div><div class="tpts">0–1 999 pts</div></div><span class="tag tn" style="font-size:10px">Tournament access</span></div>
+    </div>
+    <div>
+      <div class="ct pu" style="margin-bottom:14px">🌙 Classement Demons</div>
+      <div class="rtier" style="background:rgba(155,89,182,.1);border:1px solid rgba(155,89,182,.4)"><div class="ticon">🌕</div><div class="tinfo"><div class="tname" style="color:var(--da)">Upper Moon</div><div class="tpts">Blood Duel + 3,500 pts</div></div><span class="tag tp" style="font-size:10px">HP/endurance buff</span></div>
+      <div class="rtier" style="background:rgba(155,89,182,.06);border:1px solid rgba(155,89,182,.2)"><div class="ticon">🌗</div><div class="tinfo"><div class="tname" style="color:#c49be0">Lower Moon</div><div class="tpts">2 500–3 499 pts</div></div><span class="tag tp" style="font-size:10px">Purple aura</span></div>
+      <div class="rtier" style="background:rgba(139,0,0,.08);border:1px solid rgba(139,0,0,.2)"><div class="ticon">🔴</div><div class="tinfo"><div class="tname" style="color:#ff8080">Ancient Blood</div><div class="tpts">1 500–2 499 pts</div></div><span class="tag tr" style="font-size:10px">Visible title</span></div>
+      <div class="rtier" style="background:rgba(100,100,100,.08);border:1px solid rgba(100,100,100,.2)"><div class="ticon">⚫</div><div class="tinfo"><div class="tname">Newborn Demon</div><div class="tpts">0–1 499 pts</div></div><span class="tag tn" style="font-size:10px">Tournament access</span></div>
+    </div>
+  </div>
+
+  <hr class="div">
+  <div class="g g3" style="margin-bottom:30px">
+    <div class="card sc"><div class="ct bl">Victory</div><ul class="pl" style="font-size:14px"><li>Same rank: +20 pts</li><li>Higher rank: +35 pts</li><li>Lower rank: +8 pts</li><li>Tournament final: +100 pts bonus</li></ul></div>
+    <div class="card"><div class="ct">Defeat</div><ul class="pl" style="font-size:14px"><li>Same rank: -15 pts</li><li>Higher rank: -5 pts</li><li>Lower rank: -25 pts</li><li>Mid-match forfeit: -30 pts</li></ul></div>
+    <div class="card gc"><div class="ct">Special Bonuses</div><ul class="pl" style="font-size:14px"><li>5-win streak: +15 pts</li><li>Perfect (0 damage): +10 pts</li><li>Final technique used: +5 pts</li><li>Tournament Top 3: +50/75/100 pts</li></ul></div>
+  </div>
+
+  <hr class="div">
+  <div class="tc">
+    <div class="tch">
+      <div><div class="tcn bl">⚔️ Demon Slayer Corps Tournament</div><p style="font-size:14px;color:var(--dim);margin-top:4px">Slayers only · 8–16 player format · Monthly</p></div>
+      <div><span class="tag tb">Slayers Only</span><span class="tag tn">Monthly</span></div>
+    </div>
+    <div class="g g2">
+      <div><div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:8px">RÈGLES</div><ul class="pl" style="font-size:14px"><li>8 or 16 participants, single elimination</li><li>Different breathing styles allowed</li><li>No demon can participate</li><li>Max match duration: 5 minutes</li><li>Neutral arena, flat terrain</li></ul></div>
+      <div><div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:8px">RÉCOMPENSES</div><ul class="pl" style="font-size:14px"><li>🥇 +100 pts · Title "Corps Champion" · Exclusive cosmetic</li><li>🥈 +75 pts · Titre "Finaliste" · Blade effect</li><li>🥉 +50 pts · Limited cosmetic</li><li>Participants: +20 pts + bonus XP</li></ul></div>
+    </div>
+    <div class="tbkt">
+      <div class="bcol"><div class="blbl">QUARTERS</div><div class="bm">Match 1<br><small style="color:var(--dim)">A vs B</small></div><div class="bm">Match 2<br><small style="color:var(--dim)">C vs D</small></div><div class="bm">Match 3<br><small style="color:var(--dim)">E vs F</small></div><div class="bm">Match 4<br><small style="color:var(--dim)">G vs H</small></div></div>
+      <div class="bcol"><div class="blbl">SEMIS</div><div class="bm tbd" style="margin-top:16px">Winner M1<br>vs M2</div><div class="bm tbd" style="margin-top:20px">Winner M3<br>vs M4</div></div>
+      <div class="bcol"><div class="blbl">FINAL</div><div class="bm win" style="margin-top:50px">⚔️ GRANDE FINAL<br><small>Champion du Corps</small></div></div>
+    </div>
+  </div>
+
+  <div class="tc dem">
+    <div class="tch">
+      <div><div class="tcn pu">🌙 Blood Moon Tournament</div><p style="font-size:14px;color:var(--dim);margin-top:4px">Demons uniquement · Organisé par Muzan (staff) · Permet d'accéder aux rangs Lune</p></div>
+      <div><span class="tag tp">Demons Only</span><span class="tag tr">Monthly</span></div>
+    </div>
+    <div class="g g2">
+      <div><div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:8px">RÈGLES</div><ul class="pl" style="font-size:14px"><li>8–16 demons, single elimination</li><li>Upper Moons can defend their rank here</li><li>Victory vs Lune Sup. = possible prise de rang</li><li>Dark arena — demon night bonus active</li><li>Max duration: 6 min</li></ul></div>
+      <div><div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:8px">RÉCOMPENSES</div><ul class="pl" style="font-size:14px"><li>🥇 +100 pts · Possible rang Lune · Purple aura intense</li><li>🥈 +75 pts · Additional domains</li><li>🥉 +50 pts · Exclusive demon cosmetic</li><li>Participants: +20 pts + bonus blood XP</li></ul></div>
+    </div>
+  </div>
+
+  <hr class="div">
+  <div class="ct bl" style="margin-bottom:10px">📊 Leaderboard — Top Slayers (example)</div>
+  <div class="lbwrap">
+    <div class="lbh"><span>#</span><span>Player</span><span>Rank</span><span>Points</span></div>
+    <div class="lbr"><div class="lbrk" style="color:var(--gold)">🥇</div><div>ShinobiKenshi</div><div><span class="tag tb" style="font-size:10px">Hashira</span></div><div class="lbsc">4 280</div></div>
+    <div class="lbr"><div class="lbrk" style="color:#ccc">🥈</div><div>RyuuSword</div><div><span class="tag tr" style="font-size:10px">Diamant</span></div><div class="lbsc">3 850</div></div>
+    <div class="lbr"><div class="lbrk" style="color:#cd7f32">🥉</div><div>AquaBreath99</div><div><span class="tag tr" style="font-size:10px">Diamant</span></div><div class="lbsc">3 610</div></div>
+    <div class="lbr"><div class="lbrk" style="color:var(--dim)">4</div><div>KatanaKing</div><div><span class="tag tb" style="font-size:10px">Platine</span></div><div class="lbsc">2 950</div></div>
+    <div class="lbr"><div class="lbrk" style="color:var(--dim)">5</div><div>ThunderSlash</div><div><span class="tag tb" style="font-size:10px">Platine</span></div><div class="lbsc">2 720</div></div>
+  </div>
+</section>
+
+<!-- MONDE & GROTTES -->
+<section class="sec" id="world">
+  <div class="stit">Monde & Grottes</div>
+  <div class="hbox"><strong style="color:var(--gold)">Structure:</strong> 4 regions, 12 towns with mission boards and NPCs. Dozens of caves across the map — visible or hidden, standard or secret, occupied by demons or Moons.</div>
+  <div class="wg">
+    <div class="rc rd"><div class="ri2">🏜️</div><div class="rn">Desert</div><div style="font-size:13px;color:var(--dim)">🏛️ Sand City<br>🏛️ Cursed Oasis<br>🏛️ City of Ruins</div><div style="margin-top:8px"><span class="tag tr" style="font-size:10px">Difficult zone</span></div></div>
+    <div class="rc ri"><div class="ri2">❄️</div><div class="rn">Ice</div><div style="font-size:13px;color:var(--dim)">🏛️ Frost Village<br>🏛️ White Fortress<br>🏛️ Frozen Lake</div><div style="margin-top:8px"><span class="tag tb" style="font-size:10px">Mid-level zone</span></div></div>
+    <div class="rc rj"><div class="ri2">🌿</div><div class="rn">Tropical Forest</div><div style="font-size:13px;color:var(--dim)">🏛️ Hidden Temple<br>🏛️ Flower Village<br>🏛️ Dark Swamp</div><div style="margin-top:8px"><span class="tag tp" style="font-size:10px">Many caves</span></div></div>
+    <div class="rc rp"><div class="ri2">🌾</div><div class="rn">Plains</div><div style="font-size:13px;color:var(--dim)">🏛️ Central Capital<br>🏛️ Market Town<br>🏛️ Red Hills</div><div style="margin-top:8px"><span class="tag tn" style="font-size:10px">Starting zone</span></div></div>
+  </div>
+  <hr class="div">
+  <div class="ct" style="margin-bottom:16px">🕳️ Cave Types</div>
+  <div class="cg">
+    <div class="cc"><div class="cicon">🕳️</div><div class="cn">Standard Cave</div><div class="cm">Demons IA faibles à mediums. Bon pour débuter le farming. Butin commun.</div><div class="cbdg cbn">Normal</div></div>
+    <div class="cc rare"><div class="cicon">💜</div><div class="cn">Demon Nest</div><div class="cm">Demons en groupe + mini-boss. Possible domaine d'un demon player.</div><div class="cbdg cbr">Rare</div></div>
+    <div class="cc dang"><div class="cicon">🔴</div><div class="cn">Moon Lair</div><div class="cm">Occupée par une Lower Moon (joueur). Très dangereuse. Bounty associé.</div><div class="cbdg cbd">Danger</div></div>
+    <div class="cc"><div class="cicon">🌊</div><div class="cn">Aquatic Cave</div><div class="cm">Spéciale Water Breathing. Demons aquatiques uniques. Butin lié au breathing style.</div><div class="cbdg cbn">Themed</div></div>
+    <div class="cc rare"><div class="cicon">🔮</div><div class="cn">Forgotten Sanctuary</div><div class="cm">Contains a secret NPC master. Unlockable via town quest. Unique technique.</div><div class="cbdg cbs">Secret</div></div>
+    <div class="cc dang"><div class="cicon">🌋</div><div class="cn">Lava Cave</div><div class="cm">Desert region only. Elite boss. Legendary loot. Group recommended.</div><div class="cbdg cbd">Elite</div></div>
+    <div class="cc rare"><div class="cicon">💀</div><div class="cn">Labyrinth of the Dead</div><div class="cm">Multi-salles. Pièges + demons. Hard à traverser. Butin aléatoire high-tier.</div><div class="cbdg cbr">Labyrinth</div></div>
+    <div class="cc"><div class="cicon">❄️</div><div class="cn">Glacial Cavern</div><div class="cm">Région glace. Demons de glace, ralentissement. Water Breathing avantagé.</div><div class="cbdg cbn">Environmental</div></div>
+    <div class="cc"><div class="cicon">🌿</div><div class="cn">Forest Burrow</div><div class="cm">Jungle region. Small dense cave. Frequent ambushes. Good fast XP.</div><div class="cbdg cbn">Classic</div></div>
+    <div class="cc rare"><div class="cicon">⭐</div><div class="cn">Starlit Cave</div><div class="cm">Appears randomly. Lasts 30 min then vanishes. Exclusive cosmetics.</div><div class="cbdg cbs">Ephemeral</div></div>
+    <div class="cc dang"><div class="cicon">🐉</div><div class="cn">Boss Lair</div><div class="cm">Major PvE boss. 1 spawn per server. 2h cooldown. Legendary drop.</div><div class="cbdg cbd">World Boss</div></div>
+    <div class="cc rare"><div class="cicon">🏺</div><div class="cn">Ancient Tomb</div><div class="cm">Hidden lore. Puzzles to solve. Reward = derived breathing style fragment.</div><div class="cbdg cbs">Lore</div></div>
+  </div>
+  <hr class="div">
+  <div class="g g2">
+    <div class="card"><div class="ct">📍 Cave Occupation</div><ul class="pl"><li>Players demons peuvent s'installer dans une grotte</li><li>Occupied cave = demon mini-boss linked to the player</li><li>Killing the demon player = liberating the cave</li><li>Upper Moons counterol the most powerful caves</li><li>Faction domain can overlap with a cave</li></ul></div>
+    <div class="card"><div class="ct">💎 Loot</div><ul class="pl"><li>Building resources (wood, stone, ores)</li><li>Ingredients for custom Nichirin blade</li><li>Rare technique fragments</li><li>Exclusive clothing pieces</li><li>Keys to deeper secret caves</li></ul></div>
+  </div>
+</section>
+
+<!-- FACTIONS -->
+<section class="sec" id="factions">
+  <div class="stit">Factions & Hiérarchie</div>
+  <div class="fsplit">
+    <div class="fp fsl">
+      <div class="fn bl">⚔️ Demon Slayer Corps</div>
+      <p style="font-size:14px;color:var(--dim);margin-bottom:16px">Official Roblox group. Access via Training + Final Selection.</p>
+      <ul class="rl"><li><span class="rb rp2">Player</span>Pillar / Hashira (9 max)</li><li><span class="rb rp2">Player</span>Hashira in Training</li><li><span class="rb rp2">Player</span>Hunter Kanoe → Kinoe</li><li><span class="rb rbot">IA</span>Demons IA faibles à mediums</li></ul>
+      <hr class="div" style="margin:16px 0">
+      <div class="ct" style="font-size:11px">Final Selection</div>
+      <ul class="pl" style="font-size:13px;margin-top:6px"><li>Complete mandatory training</li><li>Own a breathing style OR max physical condition</li><li>Survive the selection (dedicated server event)</li><li>Staff validation → Roblox group + Discord</li></ul>
+    </div>
+    <div class="fp fde">
+      <div class="fn pu">🌙 Demon Faction</div>
+      <p style="font-size:14px;color:var(--dim);margin-bottom:16px">Leader = fixed staff (Muzan). Max 12 Upper Moon players.</p>
+      <ul class="rl"><li><span class="rb tg" style="font-size:10px">STAFF</span>Muzan (fixed leader, events)</li><li><span class="rb rp2">Player</span>Upper Moon 1–12 (Blood Duel)</li><li><span class="rb rp2">Player</span>Lower Moon 1–6</li><li><span class="rb rp2">Player</span>Standard Demon</li><li><span class="rb rbot">IA</span>Demons IA errants</li></ul>
+      <hr class="div" style="margin:16px 0">
+      <div class="ct" style="font-size:11px">Blood Duel</div>
+      <ul class="pl" style="font-size:13px;margin-top:6px"><li>Défier un titulaire de Upper Moon</li><li>Victory = prise du rang + buff vie & endurance</li><li>12 Upper Moon slots max total</li></ul>
+    </div>
+  </div>
+  <hr class="div">
+  <div class="ct" style="margin-bottom:16px">🌙 Lunes Supérieures — Slots Players</div>
+  <div class="lg">
+    <div class="lc"><div class="lr">Upper Moon I</div><div class="ln">Kokushibo</div><div class="lm">Blood Duel requis</div></div>
+    <div class="lc"><div class="lr">Upper Moon II</div><div class="ln">Doma</div><div class="lm">Blood Duel requis</div></div>
+    <div class="lc"><div class="lr">Upper Moon III</div><div class="ln">Akaza</div><div class="lm">Blood Duel requis</div></div>
+    <div class="lc"><div class="lr">Upper Moon IV</div><div class="ln">Hantengu</div><div class="lm">Blood Duel requis</div></div>
+    <div class="lc"><div class="lr">Upper Moon V</div><div class="ln">Gyokko</div><div class="lm">Blood Duel requis</div></div>
+    <div class="lc"><div class="lr">Upper Moon VI</div><div class="ln">Gyutaro / Daki</div><div class="lm">Blood Duel requis</div></div>
+    <div class="lc" style="opacity:.5"><div class="lr">Moons VII–XII</div><div class="ln">Custom / Original</div><div class="lm">Additional creative slots</div></div>
+  </div>
+</section>
+
+<!-- SOCIAL & RP -->
+<section class="sec" id="social">
+  <div class="stit">Social & RP</div>
+  <div class="g g2">
+    <div class="card sc"><div class="ct bl">⚔️ Slayer Group</div><ul class="pl"><li>Groupe Roblox officiel Demon Slayer Corps</li><li>Access via staff-validated final selection</li><li>Linked Discord with synchronised ranks</li><li>Regular events (hunts, bosses, tournaments)</li><li>Slayer leader elected by competitive ranked</li></ul></div>
+    <div class="card dc"><div class="ct pu">🌙 Factions Demons</div><ul class="pl"><li>Multiple factions under the Upper Moons</li><li>Fixed leader (Muzan) managing events</li><li>30 max buildable domains per faction</li><li>Resources by rank permission</li><li>Discord for each faction</li></ul></div>
+  </div>
+  <hr class="div">
+  <div class="card gc" style="margin-bottom:20px">
+    <div class="ct">👨‍👩‍👧‍👦 Families (Gamepass)</div>
+    <div class="g g2" style="margin-top:14px">
+      <ul class="pl"><li>Create a family via gamepass</li><li>Private Discord created and linked automatically</li><li>1 persistent cross-server domain</li><li>Members build within the domain</li></ul>
+      <ul class="pl"><li>Staff validation for Discord</li><li>Crest + customisable colours</li><li>Resources shared between members</li><li>Family events (RP, duels, weddings...)</li></ul>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">🎨 Customisation</div>
+    <div class="g g3" style="margin-top:14px">
+      <div><div style="color:var(--gold);font-family:'Cinzel',serif;font-size:12px;margin-bottom:8px">👘 CLOTHING</div><ul class="pl" style="font-size:14px"><li>3 base textures per clan</li><li>Custom colours</li><li>Breathing style/faction patterns</li><li>Unlockable haori</li></ul></div>
+      <div><div style="color:var(--gold);font-family:'Cinzel',serif;font-size:12px;margin-bottom:8px">⚔️ KATANA</div><ul class="pl" style="font-size:14px"><li>Nichirin colour</li><li>Tsuba design</li><li>Engravings and patterns</li><li>Breathing VFX on blade</li></ul></div>
+      <div><div style="color:var(--gold);font-family:'Cinzel',serif;font-size:12px;margin-bottom:8px">🎭 APPEARANCE</div><ul class="pl" style="font-size:14px"><li>Demon eyes</li><li>Rank markings</li><li>Breathing aura</li><li>PvP scars</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- MONETISATION -->
+<section class="sec" id="monetisation">
+  <div class="stit">Monetisation</div>
+  <div class="gpc"><div class="gpp">5 999 R$</div><div class="gpt">👨‍👩‍👧 Gamepass — Family Foundation</div><ul class="fl"><li>Create and name your own family</li><li>1 persistent domain anywhere on the map (cross-server)</li><li>Serveur Private Discord created and linked automatically</li><li>Permissions to build and manage resources</li><li>Crest + customisable colours</li></ul><div style="margin-top:16px"><span class="tag tg">Premium</span><span class="tag tg">Persistent</span><span class="tag tg">Integrated Discord</span></div></div>
+  <div class="g g2">
+    <div class="gpc" style="margin-bottom:0"><div class="gpp" style="font-size:20px">~500–800 R$</div><div class="gpt">🎨 Cosmetic Pack</div><ul class="fl"><li>Exclusive clothing textures</li><li>Special blade effects</li><li>Enhanced breathing particles</li><li>Permanent aura</li></ul></div>
+    <div class="gpc" style="margin-bottom:0"><div class="gpp" style="font-size:20px">~1 000 R$</div><div class="gpt">⚡ Boost XP & Missions</div><ul class="fl"><li>XP x2 for 30 days</li><li>+1 mission slot on boards</li><li>Access to premium training zones</li><li>Exclusive cosmetic title</li></ul></div>
+  </div>
+  <hr class="div">
+  <div class="hbox"><strong style="color:var(--gold)">⚠️ Important:</strong> All gamepasses remain cosmetic or social. No direct combat advantage to preserve ranked and PvP fairness.</div>
+</section>
+
+<!-- TECH -->
+<section class="sec" id="tech">
+  <div class="stit">Roblox Technical Architecture</div>
+  <div class="g g2">
+    <div class="card"><div class="ct">🗄️ DataStore</div><ul class="pl"><li>ProfileService / DataStore2 pour player data</li><li>Family domains cross-server via global DataStore</li><li>Ranked scores and leaderboard in real time</li><li>Bounties, kills, missions saved</li></ul></div>
+    <div class="card"><div class="ct">🔄 Client / Serveur</div><ul class="pl"><li>100% server-side combat logic</li><li>Predictive client-side animations</li><li>Server-side block validation</li><li>Server-side hitbox anti-cheat</li><li>MessagingService cross-server events</li></ul></div>
+    <div class="card"><div class="ct">📜 Bounty System</div><ul class="pl"><li>Bounties calculated server-side in real time</li><li>Validated kill log → bounty collectable in town</li><li>Missions generated every hour</li><li>Board displayed via BillboardGui in every town</li></ul></div>
+    <div class="card"><div class="ct">🏆 Ranked System</div><ul class="pl"><li>Simplified ELO stored in global DataStore</li><li>Matchmaking: same faction, close rank</li><li>Auto or staff-organised tournament brackets</li><li>Leaderboard visible in towns</li></ul></div>
+    <div class="card"><div class="ct">🤖 IA Demons</div><ul class="pl"><li>State Machine: Patrol → Detect → Attack → Flee</li><li>Level scales with region</li><li>Dynamic spawn in caves and PvE zones</li><li>Upper Moons = always players</li></ul></div>
+    <div class="card"><div class="ct">📦 Recommended Stack</div><ul class="pl"><li><strong style="color:var(--gold)">Rojo</strong> — workflow Lua externe</li><li><strong style="color:var(--gold)">ProfileService</strong> — player data</li><li><strong style="color:var(--gold)">Knit</strong> — service framework</li><li><strong style="color:var(--gold)">Trove / Janitor</strong> — memory management</li></ul></div>
+  </div>
+  <hr class="div">
+  <div class="g g3">
+    <div class="card"><div class="ct" style="color:#5dca8a">PHASE 1 — Alpha</div><ul class="pl" style="font-size:14px"><li>Combat (dash, block, combo)</li><li>2 functional breathing styles</li><li>XP + levels</li><li>1 region + basic caves</li><li>Demons IA simples</li></ul></div>
+    <div class="card"><div class="ct" style="color:#ffd700">PHASE 2 — Beta</div><ul class="pl" style="font-size:14px"><li>All canonical breathing styles</li><li>Bounty + town boards</li><li>Ranked + leaderboard</li><li>Factions + Final Selection</li><li>Active Upper Moons</li></ul></div>
+    <div class="card"><div class="ct" style="color:#ff8080">PHASE 3 — Launch</div><ul class="pl" style="font-size:14px"><li>Persistent domains</li><li>Families + Gamepass</li><li>4 regions + all caves</li><li>Official tournaments</li><li>Discord integration</li></ul></div>
+  </div>
+</section>
+
+</main>
+<footer>
+  <p style="font-family:'Cinzel',serif;color:var(--gold);font-size:13px;margin-bottom:8px">Demon Slayer Chronicles — GDD v2.0</p>
+  <p>Roblox · Demonfall · Unknown Galaxy · Saber Unbound · 14 Canonical Breathing Styles</p>
+</footer>
+
+<script>
+const NAV=['overview','breathing styles','combat','progression','bounty','ranked','world','factions','social','monetisation','tech'];
+function show(id){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('#mnav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const btns=document.querySelectorAll('#mnav button');
+  const i=NAV.indexOf(id);if(btns[i])btns[i].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+// particles
+const pc=document.getElementById('ptc');
+for(let i=0;i<25;i++){const s=document.createElement('div');s.className='spark';const sz=Math.random()*3+1;s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:${Math.random()*20}%;animation-duration:${Math.random()*8+6}s;animation-delay:${Math.random()*8}s;background:${Math.random()>.5?'#D4A017':'#C0392B'};`;pc.appendChild(s);}
+
+// ═══ SOUFFLES DATA ═══
+const BREATHS=[
+  {id:'soleil',name:'Sun Breathing',icon:'☀️',color:'#FFD700',type:'slayer',cat:['rare'],
+   desc:'The originating breath from which all others derive. Absolute power, near-impossible mastery.',
+   tags:['Legendary','Father of All'],stats:{dmg:95,mob:70,def:60},
+   unlock:'Original breath · Passed down by Yoriichi · Extremely rare',
+   techs:['1st Dance: God Fire — AoE dévastatrice','2nd Dance: Orange Flower — frappe omnidirectionnelle','3rd Dance: Consuming Sun — charge perforante','4th Dance: Fire Wheel — explosion en zone','5th Dance: Solar Spider — attaque hélicoïdale','6th Dance: Solar Wave — slash en arc','7th–13th Dance: advanced techniques unlockable']},
+  {id:'eau',name:'Water Breathing',icon:'💧',color:'#1E90FF',type:'slayer',cat:['slayer'],
+   desc:'Fluid and adaptable. Excellent at blocking. Perfect for beginners and experts. The most widespread.',
+   tags:['Versatile','PvP/PvE'],stats:{dmg:70,mob:75,def:80},
+   unlock:'Available at creation — Most widespread style',
+   techs:['1st Form: Water Surface Slash — dash + attaque','2nd Form: Water Wheel — combo 5 coups','3rd Form: Flowing Dance — AoE spin','4th Form: Striking Tide — parade renforcée','5th Form: Blessed Rain After the Drought — countere-attaque','6th Form: Torrential Rain — bris de garde','7th Form: Drop Ripple Thrust — anti-projectile','8th Form: Waterfall Basin — enchaînement fluide','9th Form: Splashing Water Flow — technique signature','10th Form: Constant Flux — ultime']},
+  {id:'feu',name:'Flame Breathing',icon:'🔥',color:'#FF4500',type:'slayer',cat:['slayer'],
+   desc:'Offensive and brutal. High damage but high stamina cost. Inherited from the Rengoku family.',
+   tags:['Damage','Powerful'],stats:{dmg:90,mob:60,def:55},
+   unlock:'Available at creation',
+   techs:['1st Form: Unknowing Fire — attaque rapide droite','2nd Form: Rising Scorching Sun — uppercut enflammé','3rd Form: Blazing Universe — frappe lente massive','4th Form: Blooming Flame Undulation — attaque multiple','5th Form: Flame Tiger — countere-attaque puissante']},
+  {id:'tonnerre',name:'Thunder Breathing',icon:'⚡',color:'#FFD700',type:'slayer',cat:['slayer'],
+   desc:'Based on pure speed. The most mobile style. Rewards reactivity.',
+   tags:['Mobility','Dash'],stats:{dmg:75,mob:95,def:50},
+   unlock:'Available at creation',
+   techs:['1st Form: Thunderclap and Flash — dash ultra-rapide','2nd Form: Rice Spirit — montée verticale','3rd Form: Thunder Swarm — bris de posture','4th Form: Distant Thunder — zone de foudre','5th Form: Heat Lightning — dash multi-attaque','6th Form: Rumble and Flash — vitesse maximale ultime']},
+  {id:'vent',name:'Wind Breathing',icon:'🌀',color:'#90EE90',type:'slayer',cat:['slayer'],
+   desc:'Zone counterol and aerial mobility. Very effective against groups.',
+   tags:['Zone','Control'],stats:{dmg:80,mob:85,def:60},
+   unlock:'Lv 10 + trainment spécifique',
+   techs:['1st Form: Dust Whirlwind Cutter — AoE spin','2nd Form: Claws — Sending Slash — tranchant à distance','3rd Form: Scattering Dust Storm — attaque diagonale rapide','4th Form: Rising Dust Storm — multi-hits','5th Form: Cold Mountain Wind — aspiration + éjection','6th Form: Black Wind Mountain Mist — ultime']},
+  {id:'pierre',name:'Stone Breathing',icon:'🪨',color:'#CD853F',type:'slayer',cat:['slayer'],
+   desc:'Defence maximale et dégâts massifs. Very slow. Écrase les demons puissants.',
+   tags:['Defence','Robust'],stats:{dmg:85,mob:40,def:95},
+   unlock:'Lv 15 + haute condition physique',
+   techs:['1st Form: Stone Throw — projectile solide','2nd Form: Upper Stone Throw — multi-frappe','3rd Form: Rocky Mountainside — zone percutante','4th Form: Volcanic Rock — Rapid Conquest — frappe plongeante','5th Form: Arcs of Justice — technique signature lourde']},
+  {id:'insecte',name:'Insect Breathing',icon:'🦋',color:'#DA70D6',type:'slayer',cat:['derive'],
+   desc:'Derived from Wind. Fast, hard to read. Inflicts progressive poison effects.',
+   tags:['Vitesse','Poison','Wind Derived'],stats:{dmg:65,mob:90,def:55},
+   unlock:'Lv 12 + Maîtrise Vent ou Eau',
+   techs:['Butterfly Dance — attaque évasive rapide','Bee Sting — poison à effet retardé','Moth Wings — multi-frappe légère','Dragonfly Dance — invulnérabilité courte','Butterfly Whirlwind — ultime empoisonné']},
+  {id:'serpent',name:'Serpent Breathing',icon:'🐍',color:'#228B22',type:'slayer',cat:['derive'],
+   desc:'Derived from Water. Winding movements impossible to anticipate. Deceptive style.',
+   tags:['Imprévisible','Sinueux','Water Derived'],stats:{dmg:80,mob:85,def:60},
+   unlock:'Lv 12 + Maîtrise Eau',
+   techs:['1st Form: Winding Serpent Slash — dash sinueux','2nd Form: Venom Fangs of the Narrow Head — spirale','3rd Form: Coil Choke — armure + countere','4th Form: Twin-Headed Reptile — multi-dash','5th Form: Slithering Serpent — ultime']},
+  {id:'bete',name:'Beast Breathing',icon:'🐺',color:'#8B4513',type:'slayer',cat:['slayer','derive'],
+   desc:'Brutal instinctive style, not formally taught. Unpredictable even for ancient demons.',
+   tags:['Instinct','Fierce','Non-academic'],stats:{dmg:85,mob:80,def:65},
+   unlock:'Lv 15 — Breathing Style instinctif',
+   techs:['1st Form: Pierce — attaque pénétrante','2nd Form: Slice — double frappe','3rd Form: Devour — bris de posture','4th Form: Rip and Tear — combo rapide','5th Form: Steel Fangs — brutalité ultime']},
+  {id:'amour',name:'Love Breathing',icon:'💗',color:'#FF69B4',type:'slayer',cat:['derive','rare'],
+   desc:'Derived from Flame. Graceful movements that break enemy focus. Rare.',
+   tags:['Rare','Destabilising','Flame Derived'],stats:{dmg:75,mob:80,def:65},
+   unlock:'Lv 20 · Rare · Via hidden NPC master',
+   techs:['1st Form: Burning Passion — enchaînement gracieux','2nd Form: Love Pangs — tourbillon','3rd Form: Fallen Love — finisher','4th Form: Loving Embrace — capture + dégâts','5th Form: Indestructible — ultime']},
+  {id:'brume',name:'Mist Breathing',icon:'🌫️',color:'#B0C4DE',type:'slayer',cat:['derive','rare'],
+   desc:'Derived from Wind. Creates movement illusions. Very difficult to master.',
+   tags:['Rare','Illusory','Wind Derived'],stats:{dmg:70,mob:85,def:60},
+   unlock:'Lv 20 · Specific master required',
+   techs:['1st Form: Low Clouds — Distant Haze — feinte + attaque','2nd Form: Eight-Layered Mist — zone aveuglante','3rd Form: Scattering Mist Splash — dash invisible','4th Form: Sea of Clouds and Haze — double illusion','5th Form: Shifting Flow Slash — ultime invisibilité']},
+  {id:'fleur',name:'Flower Breathing',icon:'🌸',color:'#FFB6C1',type:'slayer',cat:['derive','rare'],
+   desc:'Derived from Water. Elegant and lethal. Very popular among competitive players.',
+   tags:['Rare','Graceful','Water Derived'],stats:{dmg:72,mob:82,def:68},
+   unlock:'Lv 18 · Dérivé de l\'Eau · Transmission directe',
+   techs:['1st Form: Final —謝花 — pluie de tranchants','2nd Form: Honorable Shadow Plum — AoE','3rd Form: Scarlet Bamboo — countere-attaque','4th Form: Clear Blue Sky — dash + frappe','5th Form: Maiden's Windfall — ultime AoE']},
+  {id:'lune',name:'Moon Breathing',icon:'🌙',color:'#9B59B6',type:'demon',cat:['demon'],
+   desc:'Le breathing style demoniaque ultime de Kokushibo. Contre-partie du Soleil. Exclusif Demons.',
+   tags:['Exclusif Demons','Legendary','Lune Sup.'],stats:{dmg:95,mob:80,def:75},
+   unlock:'Rank Upper Moon ou Inférieure — Exclusif Demons',
+   techs:['1st Form: Dark Moon, Evening Palace — arc tranchant','2nd Form: Pearl Flower Moongazing — attaque obscurcissante','3rd Form: Loathsome Gate — double croissant','4th Form: Solar Rings — Frostmoon — drain de vie','5th Form: Moonpierce — ultime']},
+  {id:'sang',name:'Demonic Blood Arts',icon:'🩸',color:'#8B0000',type:'demon',cat:['demon'],
+   desc:'Each demon develops their own blood arts based on faction. Evolve with rank.',
+   tags:['Exclusif Demons','Blood Arts','Unique per faction'],stats:{dmg:88,mob:70,def:70},
+   unlock:'Accessible à tous les joueurs Demons',
+   techs:['Blood Art I — Basic demonic attack','Blood Art II — Persistent bleed effect','Blood Art III — Blood AoE','Blood Art IV — Powerful life drain','Blood Art V — Unique faction ultimate']},
+];
+
+function hrgb(h){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return`${r},${g},${b}`}
+
+function renderBreaths(f='all'){
+  const wrap=document.getElementById('bcards');
+  const list=f==='all'?BREATHS:f==='slayer'?BREATHS.filter(b=>b.type==='slayer'&&!b.cat.includes('derive')):f==='demon'?BREATHS.filter(b=>b.type==='demon'):f==='derive'?BREATHS.filter(b=>b.cat.includes('derive')):BREATHS.filter(b=>b.cat.includes('rare')||b.type==='demon');
+  wrap.innerHTML=list.map(b=>{
+    const tc=b.type==='demon'?'tp':b.cat.includes('rare')?'tg':'tb';
+    return`<div class="bcard" data-id="${b.id}" onclick="toggleBC(this,'${b.id}')" style="border-color:rgba(${hrgb(b.color)},.25)">
+      <div class="bctop"><div class="bcicon">${b.icon}</div><div><div class="bcname" style="color:${b.color}">${b.name}</div><div class="bctype">${b.type==='demon'?'⛔ Exclusif Demons':'⚔️ Chasseurs de Demons'}</div></div></div>
+      <div class="bctags">${b.tags.map(t=>`<span class="tag ${tc}" style="font-size:10px">${t}</span>`).join('')}</div>
+      <div style="font-size:13px;color:var(--dim);margin-bottom:10px">${b.desc}</div>
+      <div>
+        <div class="srow"><span style="width:70px;font-size:11px;color:var(--dim)">Damage</span><div class="sbar"><div class="sfill" style="width:${b.stats.dmg}%;background:linear-gradient(90deg,var(--crimson),#ff8080)"></div></div></div>
+        <div class="srow"><span style="width:70px;font-size:11px;color:var(--dim)">Mobility</span><div class="sbar"><div class="sfill" style="width:${b.stats.mob}%;background:linear-gradient(90deg,#1e90ff,#87ceeb)"></div></div></div>
+        <div class="srow"><span style="width:70px;font-size:11px;color:var(--dim)">Defence</span><div class="sbar"><div class="sfill" style="width:${b.stats.def}%;background:linear-gradient(90deg,#27ae60,#5dca8a)"></div></div></div>
+      </div>
+      <div class="bctechs" style="color:${b.color}">
+        <div style="font-family:'Cinzel',serif;font-size:11px;letter-spacing:2px;color:var(--dim);margin-bottom:8px">TECHNIQUES</div>
+        <ul>${b.techs.map(t=>`<li>${t}</li>`).join('')}</ul>
+        <div style="margin-top:10px;font-size:12px;color:var(--dim)"><strong style="color:${b.color}">Unlocking :</strong> ${b.unlock}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleBC(el,id){
+  const was=el.classList.contains('sel');
+  document.querySelectorAll('.bcard').forEach(b=>{b.classList.remove('sel');b.style.borderWidth='1px';});
+  if(!was){el.classList.add('sel');const d=BREATHS.find(b=>b.id===id);el.style.borderColor=d.color;el.style.borderWidth='2px';el.style.background=`rgba(${hrgb(d.color)},.06)`;}
+}
+function filterB(f,btn){document.querySelectorAll('.bfb').forEach(b=>b.classList.remove('act'));btn.classList.add('act');renderBreaths(f);}
+renderBreaths();
+
+// ═══ BOUNTY BOARD ═══
+const BOUNTIES=[
+  {id:'b1',icon:'🔴',bg:'rgba(139,0,0,.3)',name:'Wandering Demon — Forest Zone',type:'AI Demon',tdiff:'md dm',reward:'1 800 ¥',desc:'A mid-level demon lurks near the Hidden Temple. Dangerous at night.',
+   missions:[{t:'Locate the demon's trail',r:'200 ¥',d:'de',dl:'Easy'},{t:'Eliminate the demon',r:'1 200 ¥',d:'dm',dl:'Medium'},{t:'Report proof to town',r:'400 ¥',d:'de',dl:'Easy'}]},
+  {id:'b2',icon:'👤',bg:'rgba(155,89,182,.3)',name:'ShadowFang — Demon Player',type:'Lower Moon',tdiff:'dh',reward:'12 000 ¥',desc:'Player Lower Moon actif. 47 kills sur des Slayers. Groupe conseillé.',
+   missions:[{t:'Locate ShadowFang',r:'500 ¥',d:'dm',dl:'Medium'},{t:'Eliminate them',r:'10 000 ¥',d:'dh',dl:'Hard'},{t:'Collect bounty in town',r:'1 500 ¥',d:'de',dl:'Easy'}]},
+  {id:'b3',icon:'🕳️',bg:'rgba(80,40,0,.4)',name:'Nest Purge — Frost Cave',type:'Cave Mission',tdiff:'dh',reward:'9 500 ¥',desc:'A nest of 15 demons in the Glacial Cave. Purge required before dawn.',
+   missions:[{t:'Enter the cave',r:'500 ¥',d:'de',dl:'Easy'},{t:'Eliminate 15 demons',r:'6 000 ¥',d:'dh',dl:'Hard'},{t:'Destroy the nest egg (mini-boss)',r:'3 000 ¥',d:'dh',dl:'Hard'}]},
+  {id:'b4',icon:'👑',bg:'rgba(212,160,23,.15)',name:'NightKing_X — Upper Moon VI',type:'Upper Moon',tdiff:'dl',reward:'55 000 ¥',desc:'Upper Moon VI active. 200+ kills. Prime maximale. Groupe de Hashira recommandé.',
+   missions:[{t:'Locate their domain / cave',r:'2 000 ¥',d:'dh',dl:'Hard'},{t:'Survive 5 min against them',r:'5 000 ¥',d:'dl',dl2:'Legendary'},{t:'Eliminate them',r:'48 000 ¥',d:'dl',dl2:'Legendary'}]},
+  {id:'b5',icon:'🌿',bg:'rgba(30,120,50,.3)',name:'NPC Escort — Dark Swamp',type:'RP Mission',tdiff:'dm',reward:'3 200 ¥',desc:'An NPC merchant must cross the Dark Swamp. Escort them to the Temple.',
+   missions:[{t:'Escort the merchant (2 km)',r:'1 500 ¥',d:'dm',dl:'Medium'},{t:'Repel 8 demons along the way',r:'1 200 ¥',d:'dm',dl:'Medium'},{t:'Arrive alive at the Temple',r:'500 ¥',d:'de',dl:'Easy'}]},
+];
+
+function renderBounty(){
+  document.getElementById('blist').innerHTML=BOUNTIES.map(b=>`
+    <div class="brow" id="br_${b.id}" onclick="toggleB('${b.id}')">
+      <div class="bav" style="background:${b.bg}">${b.icon}</div>
+      <div class="binfo"><div class="bname">${b.name}</div><div class="bdesc">${b.type} — ${b.desc.substring(0,55)}...</div></div>
+      <div class="brew">${b.reward}</div>
+    </div>
+    <div class="bdet" id="bd_${b.id}">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <div><div style="font-family:'Cinzel Decorative',serif;font-size:16px;color:var(--bnt)">${b.name}</div><div style="font-size:13px;color:var(--dim);margin-top:4px">${b.desc}</div></div>
+      </div>
+      <ul class="mlist">${b.missions.map(m=>`<li><span>${m.t}</span><span class="mrw">${m.r} <span class="md ${m.d}">${m.dl||m.dl2}</span></span></li>`).join('')}</ul>
+      <div style="text-align:right;margin-top:10px;font-family:'Cinzel Decorative',serif;font-size:20px;color:var(--bnt)">Total : ${b.reward}</div>
+    </div>
+  `).join('');
+}
+function toggleB(id){const row=document.getElementById('br_'+id),det=document.getElementById('bd_'+id),was=det.classList.contains('sh');document.querySelectorAll('.bdet').forEach(d=>d.classList.remove('sh'));document.querySelectorAll('.brow').forEach(r=>r.classList.remove('op'));if(!was){det.classList.add('sh');row.classList.add('op');}}
+renderBounty();
+</script>
+</body>
+</html>
